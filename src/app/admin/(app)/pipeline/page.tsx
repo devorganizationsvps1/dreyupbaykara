@@ -19,7 +19,7 @@ export default async function AdminPipelinePage({
     .from("leads")
     .select(
       `
-      id, status, needs_followup, had_surgery, lost_reason, created_at,
+      id, status, needs_followup, had_surgery, lost_reason, created_at, exam_at,
       contacts!inner(name, phone, is_patient)
     `,
     )
@@ -39,8 +39,9 @@ export default async function AdminPipelinePage({
         Durum panosu yüklenemedi. Migration{" "}
         <code>20260824120000_simplify_lead_statuses.sql</code>,{" "}
         <code>20260911140000_lead_statuses_surgery_exam.sql</code>,{" "}
-        <code>20260915140000_had_surgery_tag.sql</code> ve{" "}
-        <code>20260916120000_lead_archive.sql</code> uygulandı mı?
+        <code>20260915140000_had_surgery_tag.sql</code>,{" "}
+        <code>20260916120000_lead_archive.sql</code> ve{" "}
+        <code>20261208120000_exam_statuses.sql</code> uygulandı mı?
         <br />
         <span className="mt-1 block text-xs opacity-80">{error.message}</span>
       </p>
@@ -54,6 +55,7 @@ export default async function AdminPipelinePage({
       status: row.status,
       needs_followup: row.needs_followup ?? false,
       had_surgery: row.had_surgery ?? false,
+      exam_at: row.exam_at ?? null,
       lost_reason: row.lost_reason,
       created_at: row.created_at,
       contact_name: contact?.name ?? null,

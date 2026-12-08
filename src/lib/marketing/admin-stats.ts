@@ -882,7 +882,10 @@ export type MetaCrmBreakdown = {
   funnel: {
     yeni: number;
     arandi: number;
+    muayene_randevulu: number;
     muayene_edildi: number;
+    operasyon_onerildi: number;
+    muayeneye_gelmedi: number;
     ameliyat_olacak: number;
     ameliyat_edildi: number;
     bitti: number;
@@ -921,7 +924,10 @@ function emptyMetaCrmBreakdown(): MetaCrmBreakdown {
     funnel: {
       yeni: 0,
       arandi: 0,
+      muayene_randevulu: 0,
       muayene_edildi: 0,
+      operasyon_onerildi: 0,
+      muayeneye_gelmedi: 0,
       ameliyat_olacak: 0,
       ameliyat_edildi: 0,
       bitti: 0,
@@ -1379,7 +1385,10 @@ export async function loadMetaCrmBreakdown(
     funnel: {
       yeni: num(funnel.yeni),
       arandi: num(funnel.arandi),
+      muayene_randevulu: num(funnel.muayene_randevulu),
       muayene_edildi: num(funnel.muayene_edildi),
+      operasyon_onerildi: num(funnel.operasyon_onerildi),
+      muayeneye_gelmedi: num(funnel.muayeneye_gelmedi),
       ameliyat_olacak: num(funnel.ameliyat_olacak),
       ameliyat_edildi: num(funnel.ameliyat_edildi),
       bitti: num(funnel.bitti),

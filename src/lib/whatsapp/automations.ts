@@ -36,7 +36,7 @@ export type MessageRule = {
   timing_mode: AutomationTimingMode;
   appointment_types: string[];
   appointment_statuses: string[];
-  /** Durum Panosu: yeni | arandi | muayene_edildi | ameliyat_olacak | ameliyat_edildi | bitti */
+  /** Durum Panosu: yeni | arandi | muayene_randevulu | muayene_edildi | operasyon_onerildi | muayeneye_gelmedi | ameliyat_olacak | ameliyat_edildi | bitti */
   lead_statuses: string[];
   include_body_params: boolean;
   sort_order: number;
@@ -197,7 +197,10 @@ export type SurgeryPostopCandidate = AppointmentForAutomation & {
 const SURGERY_REVERTED_STATUSES = new Set([
   "yeni",
   "arandi",
+  "muayene_randevulu",
   "muayene_edildi",
+  "operasyon_onerildi",
+  "muayeneye_gelmedi",
   "ameliyat_olacak",
 ]);
 

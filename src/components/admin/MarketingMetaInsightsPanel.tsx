@@ -333,7 +333,7 @@ export function MarketingMetaInsightsPanel({
                 {
                   id: "exam",
                   label: "Muayene",
-                  value: crm.funnel.muayene_edildi + crm.funnel.ameliyat_olacak + crm.funnel.ameliyat_edildi + crm.funnel.bitti,
+                  value: crm.funnel.muayene_edildi + crm.funnel.operasyon_onerildi + crm.funnel.ameliyat_olacak + crm.funnel.ameliyat_edildi + crm.funnel.bitti,
                 },
                 {
                   id: "surgery",
@@ -471,7 +471,10 @@ export function MarketingMetaInsightsPanel({
                 [
                   "yeni",
                   "arandi",
+                  "muayene_randevulu",
                   "muayene_edildi",
+                  "operasyon_onerildi",
+                  "muayeneye_gelmedi",
                   "ameliyat_olacak",
                   "ameliyat_edildi",
                   "bitti",

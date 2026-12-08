@@ -28,7 +28,13 @@ export function leadStatusAfterAppointmentEnds(
 export function advanceableFromStatuses(
   _appointmentType?: string,
 ): LeadPipelineStatus[] {
-  return ["ameliyat_olacak", "muayene_edildi"];
+  return [
+    "ameliyat_olacak",
+    "muayene_randevulu",
+    "muayene_edildi",
+    "operasyon_onerildi",
+    "muayeneye_gelmedi",
+  ];
 }
 
 export function appointmentEndMs(row: {

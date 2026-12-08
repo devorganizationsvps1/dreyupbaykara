@@ -161,7 +161,10 @@ export type MarketingSummary = {
   meta_funnel?: {
     yeni: number;
     arandi: number;
+    muayene_randevulu: number;
     muayene_edildi: number;
+    operasyon_onerildi: number;
+    muayeneye_gelmedi: number;
     ameliyat_olacak: number;
     ameliyat_edildi: number;
     bitti: number;

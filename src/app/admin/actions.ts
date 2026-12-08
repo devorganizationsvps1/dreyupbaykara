@@ -904,6 +904,28 @@ export async function setLeadArchived(leadId: string, archived: boolean) {
 }
 
 /**
+ * Muayene randevusu tarihi (Durum Panosu "Muayene randevulu" kolonu).
+ * `value`: datetime-local ("YYYY-MM-DDTHH:mm", İstanbul saati) ya da boş = sil.
+ * Takvim/WA hatırlatmalarına dokunmaz; onlar yalnızca ameliyat randevusudur.
+ */
+export async function setLeadExamAt(leadId: string, value: string | null) {
+  await requireAdminSession(["admin", "doctor", "assistant"]);
+  const examAt = istanbulIso(value?.trim() || null);
+
+  const supabase = await createClient();
+  const { data: leadRow, error } = await supabase
+    .from("leads")
+    .update({ exam_at: examAt })
+    .eq("id", leadId)
+    .select("contact_id")
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+
+  revalidatePipeline(leadId, leadRow?.contact_id);
+  return examAt;
+}
+
+/**
  * Elle "Ameliyat edildi"ye taşınan hastada ameliyat randevusu yoksa oluşturur.
  *
  * Ameliyat sonrası mesajlar randevuya bağlıdır (bkz. surgery-backfill.ts).
