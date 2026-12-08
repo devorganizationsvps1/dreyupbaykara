@@ -5,6 +5,7 @@ import {
   ScheduleAddBanner,
   StatusLegend,
   TYPE_META,
+  appointmentHref,
 } from "@/components/admin/schedule/schedule-visuals";
 import { formatTimeTr } from "@/lib/date/tr";
 
@@ -25,6 +26,8 @@ const MONTHS = [
 
 export type YearMonthPreview = {
   id: string;
+  lead_id?: string | null;
+  kind?: "exam";
   starts_at: string;
   status: string;
   appointment_type: string | null;
@@ -58,7 +61,7 @@ function DensityBar({ count, maxCount }: { count: number; maxCount: number }) {
       <div
         className="h-full rounded-full bg-[#0b6b45]/75 transition-[width]"
         style={{ width: `${pct}%` }}
-        title={`${count} ameliyat`}
+        title={`${count} kayıt`}
       />
     </div>
   );
@@ -98,7 +101,7 @@ function PreviewRow({ item }: { item: YearMonthPreview }) {
   const type = TYPE_META[typeKey];
   return (
     <Link
-      href={`/admin/calendar/${item.id}`}
+      href={appointmentHref(item)}
       className={`flex items-center gap-1.5 rounded-lg border border-[#123524]/06 border-l-[3px] px-1.5 py-1 text-[10px] leading-snug transition hover:brightness-[0.98] ${status.rail} ${status.surface}`}
     >
       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${type.dot}`} />
@@ -107,7 +110,7 @@ function PreviewRow({ item }: { item: YearMonthPreview }) {
           {formatTimeTr(item.starts_at)}
         </span>{" "}
         <span className="font-medium">
-          {item.title?.trim() || "Ameliyat"}
+          {item.title?.trim() || type.label}
         </span>
       </span>
     </Link>
@@ -153,7 +156,7 @@ export function YearCalendar({
       <ScheduleAddBanner
         message={
           yearEmpty
-            ? "Bu yıl için ameliyat yok."
+            ? "Bu yıl için ameliyat ya da muayene yok."
             : "Yeni ameliyat ekleyin."
         }
         date={bannerDate}
@@ -185,8 +188,8 @@ export function YearCalendar({
                 </p>
                 <p className="mt-0.5 text-xs text-[#466254]">
                   {summary.count
-                    ? `${summary.count} ameliyat`
-                    : "Ameliyat yok"}
+                    ? `${summary.count} kayıt`
+                    : "Kayıt yok"}
                   {current ? " · bu ay" : ""}
                 </p>
                 <StatusPips byStatus={summary.byStatus} />
@@ -223,8 +226,8 @@ export function YearCalendar({
                   </h3>
                   <p className="mt-0.5 text-[11px] text-[#466254]">
                     {summary.count
-                      ? `${summary.count} ameliyat`
-                      : "Ameliyat yok"}
+                      ? `${summary.count} kayıt`
+                      : "Kayıt yok"}
                     {current ? " · bu ay" : ""}
                   </p>
                 </div>

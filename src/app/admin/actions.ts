@@ -823,6 +823,7 @@ export async function updateLead(formData: FormData) {
 function revalidatePipeline(leadId?: string, contactId?: string | null) {
   revalidatePath("/admin/pipeline");
   revalidatePath("/admin/pipeline?archive=1");
+  revalidatePath("/admin/leads");
   revalidatePath("/admin/messages");
   revalidatePath("/admin/patients");
   revalidatePath("/admin");

@@ -12,6 +12,7 @@ import {
 import type { PlanView } from "@/components/admin/schedule/href";
 import type { ScheduleAppointment } from "@/components/admin/schedule/types";
 import { requireAdminSession } from "@/lib/admin/auth";
+import { loadExamAppointments } from "@/lib/crm/exam-calendar";
 import { addDaysYmd, istanbulYmd, startOfWeekMonday } from "@/lib/date/tr";
 import { createClient } from "@/lib/supabase/server";
 
@@ -27,15 +28,36 @@ async function loadYearOverview(year: number): Promise<YearMonthSummary[]> {
   const yearTo = new Date(`${year + 1}-01-01T00:00:00+03:00`).toISOString();
 
   // Tek sorgu: aylık sayılar + ay başına önizleme (12 ekstra round-trip yok)
-  const { data: rows } = await supabase
-    .from("appointments")
-    .select(YEAR_LIGHT_SELECT)
-    .eq("appointment_type", "procedure")
-    .gte("starts_at", yearFrom)
-    .lt("starts_at", yearTo)
-    .neq("status", "cancelled")
-    .order("starts_at")
-    .limit(2500);
+  const [{ data: surgeryRows }, exams] = await Promise.all([
+    supabase
+      .from("appointments")
+      .select(YEAR_LIGHT_SELECT)
+      .eq("appointment_type", "procedure")
+      .gte("starts_at", yearFrom)
+      .lt("starts_at", yearTo)
+      .neq("status", "cancelled")
+      .order("starts_at")
+      .limit(2500),
+    loadExamAppointments(supabase, yearFrom, yearTo, 2500),
+  ]);
+  // Gelmeyen muayeneler (cancelled) yıl özetinde sayılmaz — ameliyatlarla aynı.
+  const rows: YearMonthPreview[] = [
+    ...((surgeryRows ?? []) as YearMonthPreview[]),
+    ...exams
+      .filter((exam) => exam.status !== "cancelled")
+      .map((exam) => ({
+        id: exam.id,
+        lead_id: exam.lead_id,
+        kind: exam.kind,
+        starts_at: exam.starts_at,
+        status: exam.status,
+        appointment_type: exam.appointment_type ?? null,
+        title: exam.title,
+      })),
+  ].sort(
+    (a, b) =>
+      new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime(),
+  );
 
   const months: YearMonthSummary[] = Array.from({ length: 12 }, (_, month) => ({
     month,
@@ -44,8 +66,8 @@ async function loadYearOverview(year: number): Promise<YearMonthSummary[]> {
     preview: [] as YearMonthPreview[],
   }));
 
-  for (const row of rows ?? []) {
-    const ymd = istanbulYmd(row.starts_at as string);
+  for (const row of rows) {
+    const ymd = istanbulYmd(row.starts_at);
     if (!ymd.startsWith(`${year}-`)) continue;
     const m = Number(ymd.slice(5, 7)) - 1;
     if (m < 0 || m > 11) continue;
@@ -54,7 +76,7 @@ async function loadYearOverview(year: number): Promise<YearMonthSummary[]> {
     else if (row.status === "confirmed") months[m].byStatus.confirmed += 1;
     else if (row.status === "completed") months[m].byStatus.completed += 1;
     if (months[m].preview.length < YEAR_MONTH_PREVIEW_LIMIT) {
-      months[m].preview.push(row as YearMonthPreview);
+      months[m].preview.push(row);
     }
   }
 
@@ -142,17 +164,30 @@ export async function CalendarAppointments({
         : `${addDaysYmd(date, 1)}T00:00:00+03:00`;
 
   const supabase = await createClient();
-  const { data: appointments, error } = await supabase
-    .from("appointments")
-    .select(DETAIL_SELECT)
-    .eq("appointment_type", "procedure")
-    .gte("starts_at", new Date(rangeStart).toISOString())
-    .lt("starts_at", new Date(rangeEnd).toISOString())
-    .neq("status", "cancelled")
-    .order("starts_at")
-    .limit(view === "month" ? 400 : 200);
+  const fromIso = new Date(rangeStart).toISOString();
+  const toIso = new Date(rangeEnd).toISOString();
+  const limit = view === "month" ? 400 : 200;
+  const [{ data: appointments, error }, exams] = await Promise.all([
+    supabase
+      .from("appointments")
+      .select(DETAIL_SELECT)
+      .eq("appointment_type", "procedure")
+      .gte("starts_at", fromIso)
+      .lt("starts_at", toIso)
+      .neq("status", "cancelled")
+      .order("starts_at")
+      .limit(limit),
+    loadExamAppointments(supabase, fromIso, toIso, limit),
+  ]);
 
-  const items = (appointments ?? []) as ScheduleAppointment[];
+  // Ameliyatlar + muayeneler (leads.exam_at) tek akışta, saate göre.
+  const items = [
+    ...((appointments ?? []) as ScheduleAppointment[]),
+    ...exams,
+  ].sort(
+    (a, b) =>
+      new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime(),
+  );
 
   if (error) {
     return (
@@ -170,8 +205,8 @@ export async function CalendarAppointments({
         appointments={items}
         emptyText={
           date === todayYmd
-            ? "Bugün için ameliyat yok."
-            : "Bu tarihte ameliyat yok."
+            ? "Bugün için ameliyat ya da muayene yok."
+            : "Bu tarihte ameliyat ya da muayene yok."
         }
         selectedLeadId={selectedLeadId}
         stage={stage}

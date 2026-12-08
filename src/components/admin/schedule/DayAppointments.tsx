@@ -95,7 +95,7 @@ function DayTimeline({
       <div className="overflow-hidden rounded-2xl border border-[#123524]/10 bg-white">
         <div className="flex border-b border-[#123524]/08 bg-[#f7f9f8] px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-[#6b7d73]">
           <span className="w-14 shrink-0 sm:w-16">Saat</span>
-          <span className="min-w-0 flex-1">Ameliyat akışı · 08:00–20:00</span>
+          <span className="min-w-0 flex-1">Ameliyat ve muayene akışı · 08:00–20:00</span>
         </div>
 
         <div
@@ -213,7 +213,7 @@ function DayTimeline({
                         </div>
                         <div className="flex shrink-0 flex-wrap items-center justify-end gap-x-2 gap-y-0.5 [&_a]:text-[10px] [&_button]:text-[10px]">
                           <AppointmentActions
-                            appointmentId={appointment.id}
+                            appointment={appointment}
                             contactId={info.contactId}
                           />
                         </div>

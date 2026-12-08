@@ -3,6 +3,7 @@ import { planHref } from "@/components/admin/schedule/href";
 import {
   AgendaCardList,
   AppointmentActions,
+  appointmentHref,
   MiniAppointmentCard,
   ScheduleAddBanner,
   StatusLegend,
@@ -56,14 +57,14 @@ export function WeekList({
   const selectedItems = byDay.get(date) ?? [];
   const selectedIso = `${date}T12:00:00+03:00`;
   const weekEmpty = appointments.length === 0;
-  const weekListHeading = `${formatDateLongTr(`${weekStart}T12:00:00+03:00`)} — ${formatDateLongTr(`${weekEnd}T12:00:00+03:00`)} ameliyat listesi`;
+  const weekListHeading = `${formatDateLongTr(`${weekStart}T12:00:00+03:00`)} — ${formatDateLongTr(`${weekEnd}T12:00:00+03:00`)} ameliyat ve muayene listesi`;
 
   return (
     <div className="space-y-4">
       <ScheduleAddBanner
         message={
           weekEmpty
-            ? "Bu hafta için ameliyat yok."
+            ? "Bu hafta için ameliyat ya da muayene yok."
             : "Yeni ameliyat ekleyin."
         }
         date={date}
@@ -185,7 +186,7 @@ export function WeekList({
                 <div className="flex min-h-0 flex-1 flex-col gap-1.5 p-2">
                   {!items.length ? (
                     <p className="px-1 py-3 text-[11px] text-[#b0bab4]">
-                      Ameliyat yok
+                      Kayıt yok
                     </p>
                   ) : (
                     <>
@@ -193,7 +194,7 @@ export function WeekList({
                         <MiniAppointmentCard
                           key={appointment.id}
                           appointment={appointment}
-                          href={`/admin/calendar/${appointment.id}`}
+                          href={appointmentHref(appointment)}
                         />
                       ))}
                       {rest > 0 ? (
@@ -219,7 +220,7 @@ export function WeekList({
           {weekListHeading}
         </h3>
         {!appointments.length ? (
-          <p className="mt-3 text-sm text-[#466254]">Bu haftada ameliyat yok.</p>
+          <p className="mt-3 text-sm text-[#466254]">Bu haftada ameliyat ya da muayene yok.</p>
         ) : (
           <div className="mt-3 space-y-2">
             {sortByStart(appointments).map((appointment) => {
@@ -261,7 +262,7 @@ export function WeekList({
                     ) : null}
                   </div>
                   <AppointmentActions
-                    appointmentId={appointment.id}
+                    appointment={appointment}
                     contactId={info.contactId}
                   />
                 </article>

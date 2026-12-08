@@ -45,8 +45,8 @@ export const TYPE_META: Record<
   { label: string; dot: string; Icon: LucideIcon }
 > = {
   consultation: {
-    label: "İlk muayene",
-    dot: "bg-[#123524]",
+    label: "Muayene",
+    dot: "bg-cyan-600",
     Icon: Stethoscope,
   },
   control: {
@@ -85,23 +85,36 @@ export function resolveAppointmentVisual(appointment: ScheduleAppointment) {
   };
 }
 
+/** Muayene (exam) → hasta kartı; ameliyat → randevu detayı. */
+export function appointmentHref(appointment: {
+  id: string;
+  lead_id?: string | null;
+  kind?: "exam";
+}) {
+  if (appointment.kind === "exam" && appointment.lead_id) {
+    return `/admin/leads/${appointment.lead_id}`;
+  }
+  return `/admin/calendar/${appointment.id}`;
+}
+
 export function AppointmentActions({
-  appointmentId,
+  appointment,
   contactId,
   compact = false,
 }: {
-  appointmentId: string;
+  appointment: Pick<ScheduleAppointment, "id" | "lead_id" | "kind">;
   contactId: string;
   compact?: boolean;
 }) {
   const text = compact ? "text-[10px]" : "text-xs";
+  const isExam = appointment.kind === "exam";
   return (
     <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 ${text}`}>
       <Link
-        href={`/admin/calendar/${appointmentId}`}
+        href={appointmentHref(appointment)}
         className="font-semibold text-[#0b6b45] hover:underline"
       >
-        Detay
+        {isExam ? "Kart" : "Detay"}
       </Link>
       {contactId ? (
         <Link
@@ -111,10 +124,12 @@ export function AppointmentActions({
           Hasta
         </Link>
       ) : null}
-      <DeleteAppointmentButton
-        id={appointmentId}
-        className={`inline-flex items-center font-semibold text-red-700 hover:underline ${text}`}
-      />
+      {isExam ? null : (
+        <DeleteAppointmentButton
+          id={appointment.id}
+          className={`inline-flex items-center font-semibold text-red-700 hover:underline ${text}`}
+        />
+      )}
     </div>
   );
 }
@@ -169,7 +184,7 @@ export function AgendaCardList({
   if (!sorted.length) {
     return (
       <p className="rounded-2xl border border-dashed border-[#123524]/12 bg-[#f7f9f8] px-4 py-5 text-sm text-[#8a9a90]">
-        Ameliyat yok
+        Kayıt yok
       </p>
     );
   }
@@ -213,7 +228,7 @@ export function AgendaCardList({
                 ) : null}
                 <div className="mt-3 border-t border-[#123524]/08 pt-2.5">
                   <AppointmentActions
-                    appointmentId={appointment.id}
+                    appointment={appointment}
                     contactId={info.contactId}
                   />
                 </div>

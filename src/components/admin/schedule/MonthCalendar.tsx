@@ -3,6 +3,7 @@ import { planHref } from "@/components/admin/schedule/href";
 import {
   AgendaCardList,
   AppointmentActions,
+  appointmentHref,
   MiniAppointmentCard,
   ScheduleAddBanner,
   StatusLegend,
@@ -86,7 +87,7 @@ export function MonthCalendar({
       <ScheduleAddBanner
         message={
           monthEmpty
-            ? "Bu ay için ameliyat yok."
+            ? "Bu ay için ameliyat ya da muayene yok."
             : "Yeni ameliyat ekleyin."
         }
         date={date}
@@ -217,7 +218,7 @@ export function MonthCalendar({
                       <MiniAppointmentCard
                         key={appointment.id}
                         appointment={appointment}
-                        href={`/admin/calendar/${appointment.id}`}
+                        href={appointmentHref(appointment)}
                       />
                     ))}
                     {rest > 0 ? (
@@ -239,10 +240,10 @@ export function MonthCalendar({
       {/* Full-month list — desktop only to avoid double DOM on mobile */}
       <div className="hidden sm:block">
         <h3 className="font-semibold capitalize text-[#123524]">
-          {monthLabel} ameliyat listesi
+          {monthLabel} ameliyat ve muayene listesi
         </h3>
         {!appointments.length ? (
-          <p className="mt-3 text-sm text-[#466254]">Bu ayda ameliyat yok.</p>
+          <p className="mt-3 text-sm text-[#466254]">Bu ayda ameliyat ya da muayene yok.</p>
         ) : (
           <div className="mt-3 space-y-2">
             {sortByStart(appointments).map((appointment) => {
@@ -284,7 +285,7 @@ export function MonthCalendar({
                     ) : null}
                   </div>
                   <AppointmentActions
-                    appointmentId={appointment.id}
+                    appointment={appointment}
                     contactId={info.contactId}
                   />
                 </article>

@@ -16,6 +16,8 @@ export type ScheduleLead = {
 
 export type ScheduleAppointment = {
   id: string;
+  /** "exam" = leads.exam_at'ten gelen muayene (appointments satırı değil). */
+  kind?: "exam";
   lead_id: string;
   title: string;
   starts_at: string;
