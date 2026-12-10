@@ -20,6 +20,7 @@ import {
   ensureValidAccessToken,
   getActiveAdAccounts,
   MarketingTokenError,
+  recordAdAccountSyncResult,
 } from "@/lib/marketing/tokens";
 import { googleAdsConfig, googleAdsCustomerIds, googleAdsCustomerSiteMapFromEnv } from "@/lib/marketing/config";
 
@@ -282,12 +283,13 @@ async function syncPlatformCampaigns(
             else synced += 1;
           }
         } catch (err) {
+          const message =
+            err instanceof Error ? err.message : "Meta sync hatası";
+          await recordAdAccountSyncResult(supabase, account.id, message);
           if (err instanceof MarketingTokenError) {
             await deactivateAdAccount(supabase, account.id);
           }
-          errors.push(
-            err instanceof Error ? err.message : "Meta sync hatası",
-          );
+          errors.push(message);
         }
       }
     }

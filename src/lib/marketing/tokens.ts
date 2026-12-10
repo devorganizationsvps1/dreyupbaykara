@@ -47,6 +47,30 @@ export async function getActiveAdAccounts(
   return (data as AdAccountRow[]) ?? [];
 }
 
+/**
+ * Hesabın son senkron sonucunu yazar (panel uyarısı için).
+ * Kolonlar yoksa (migration uygulanmamış) senkronu bozmaz, yalnızca uyarır.
+ */
+export async function recordAdAccountSyncResult(
+  supabase: SupabaseClient,
+  accountId: string,
+  error: string | null,
+): Promise<void> {
+  const now = new Date().toISOString();
+  const patch = error
+    ? { last_sync_error: error.slice(0, 2000), last_sync_error_at: now }
+    : { last_sync_ok_at: now, last_sync_error: null, last_sync_error_at: null };
+
+  const { error: dbError } = await supabase
+    .from("ad_accounts")
+    .update(patch)
+    .eq("id", accountId);
+
+  if (dbError) {
+    console.warn("[marketing] sync status write:", dbError.message);
+  }
+}
+
 export async function deactivateAdAccount(
   supabase: SupabaseClient,
   accountId: string,

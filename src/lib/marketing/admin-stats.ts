@@ -1359,6 +1359,42 @@ async function loadMetaMarketingInsightsLegacy(
   });
 }
 
+export type MetaSyncAccountStatus = {
+  externalAccountId: string;
+  displayName: string | null;
+  isActive: boolean;
+  hasToken: boolean;
+  lastSyncOkAt: string | null;
+  lastSyncError: string | null;
+  lastSyncErrorAt: string | null;
+};
+
+/** Meta hesaplarının son cron senkron durumu. Migration yoksa null. */
+export async function loadMetaSyncStatus(): Promise<
+  MetaSyncAccountStatus[] | null
+> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("ad_accounts_safe")
+    .select(
+      "external_account_id, display_name, is_active, has_token, last_sync_ok_at, last_sync_error, last_sync_error_at",
+    )
+    .eq("platform", "meta");
+  if (error) {
+    console.warn("[marketing] meta sync status:", error.message);
+    return null;
+  }
+  return (data ?? []).map((row) => ({
+    externalAccountId: String(row.external_account_id),
+    displayName: (row.display_name as string | null) ?? null,
+    isActive: Boolean(row.is_active),
+    hasToken: Boolean(row.has_token),
+    lastSyncOkAt: (row.last_sync_ok_at as string | null) ?? null,
+    lastSyncError: (row.last_sync_error as string | null) ?? null,
+    lastSyncErrorAt: (row.last_sync_error_at as string | null) ?? null,
+  }));
+}
+
 export async function loadMetaCrmBreakdown(
   startDate: string,
   endDate: string,

@@ -1,7 +1,9 @@
 import {
   loadMetaCrmBreakdown,
   loadMetaMarketingInsights,
+  loadMetaSyncStatus,
 } from "@/lib/marketing/admin-stats";
+import { MarketingMetaSyncAlert } from "@/components/admin/MarketingMetaSyncAlert";
 import type { MarketingPeriod } from "@/lib/marketing/date-range";
 import { MarketingMetaInsightsPanel } from "@/components/admin/MarketingMetaInsightsPanel";
 
@@ -16,20 +18,24 @@ export async function MarketingMetaInsightsSection({
   siteFilter: string | null;
   period: MarketingPeriod;
 }) {
-  const [insights, crm] = await Promise.all([
+  const [insights, crm, syncStatus] = await Promise.all([
     loadMetaMarketingInsights(startDate, endDate, siteFilter),
     loadMetaCrmBreakdown(startDate, endDate, siteFilter),
+    loadMetaSyncStatus(),
   ]);
 
   return (
-    <MarketingMetaInsightsPanel
-      insights={insights}
-      crm={crm}
-      period={period}
-      startDate={startDate}
-      endDate={endDate}
-      siteFilter={siteFilter}
-    />
+    <div className="space-y-4">
+      <MarketingMetaSyncAlert accounts={syncStatus} />
+      <MarketingMetaInsightsPanel
+        insights={insights}
+        crm={crm}
+        period={period}
+        startDate={startDate}
+        endDate={endDate}
+        siteFilter={siteFilter}
+      />
+    </div>
   );
 }
 

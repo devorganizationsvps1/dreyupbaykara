@@ -15,6 +15,7 @@ import {
   getActiveAdAccount,
   getActiveAdAccounts,
   MarketingTokenError,
+  recordAdAccountSyncResult,
 } from "@/lib/marketing/tokens";
 import { chunkRows, mergeRowsByKey } from "@/lib/marketing/sync/upsert-rows";
 import {
@@ -241,7 +242,10 @@ async function syncMetaDailyStatsAllAccounts(
           return [];
         }),
       ]);
-      if (!remoteStats.length) continue;
+      if (!remoteStats.length) {
+        await recordAdAccountSyncResult(supabase, account.id, null);
+        continue;
+      }
 
       const externalIds = [
         ...new Set([
@@ -397,11 +401,14 @@ async function syncMetaDailyStatsAllAccounts(
       }
 
       totalRows += deduped.length;
+      await recordAdAccountSyncResult(supabase, account.id, null);
     } catch (err) {
+      const message = err instanceof Error ? err.message : "Meta stats hatası";
+      await recordAdAccountSyncResult(supabase, account.id, message);
       if (err instanceof MarketingTokenError) {
         await deactivateAdAccount(supabase, account.id);
       }
-      errors.push(err instanceof Error ? err.message : "Meta stats hatası");
+      errors.push(message);
     }
   }
 
